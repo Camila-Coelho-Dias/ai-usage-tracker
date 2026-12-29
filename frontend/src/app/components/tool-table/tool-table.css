@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  overflow-x: auto;
+  --mat-progress-bar-active-indicator-color: var(--brand-orange);
+  --mat-progress-bar-track-color: #fde6d0;
+}
+
+td,
+th {
+  white-space: nowrap;
+}
+
+.mat-column-share {
+  min-width: 140px;
+}

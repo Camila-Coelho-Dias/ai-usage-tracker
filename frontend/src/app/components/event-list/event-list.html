@@ -1,0 +1,27 @@
+<table mat-table [dataSource]="rows()">
+  <ng-container matColumnDef="timestamp">
+    <th mat-header-cell *matHeaderCellDef>Data (UTC)</th>
+    <td mat-cell *matCellDef="let row">{{ row.timestamp | date: 'dd/MM/yyyy HH:mm' : 'UTC' }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="tool">
+    <th mat-header-cell *matHeaderCellDef>Ferramenta</th>
+    <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+  </ng-container>
+
+  <ng-container matColumnDef="quantity">
+    <th mat-header-cell *matHeaderCellDef>Quantidade</th>
+    <td mat-cell *matCellDef="let row">
+      {{ row.quantity | number }} {{ row.unit }}
+    </td>
+  </ng-container>
+
+  <!-- Até 4 casas: um evento com poucos tokens custa menos de 1 centavo. -->
+  <ng-container matColumnDef="cost">
+    <th mat-header-cell *matHeaderCellDef>Custo</th>
+    <td mat-cell *matCellDef="let row">{{ row.cost_usd | currency: 'USD' : 'symbol' : '1.2-4' }}</td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="columns"></tr>
+  <tr mat-row *matRowDef="let row; columns: columns"></tr>
+</table>

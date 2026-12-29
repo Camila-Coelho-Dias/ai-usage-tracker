@@ -1,0 +1,41 @@
+@use '@angular/material' as mat;
+
+// Tema do Angular Material: azul como cor principal e laranja como cor de apoio.
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: 'Segoe UI, Roboto, Arial, sans-serif',
+      density: 0,
+    )
+  );
+
+  // Fundo dos cards do Material em branco, para destacar do fundo da página.
+  @include mat.card-overrides(
+    (
+      outlined-container-color: white,
+      outlined-outline-color: #dde4ef,
+    )
+  );
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+      row-item-outline-color: #dde4ef,
+    )
+  );
+
+  --brand-navy: #0b2a5b;
+  --brand-blue: #005cbb;
+  --brand-orange: #ec7000;
+}
+
+body {
+  margin: 0;
+  background: #f4f7fb;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}

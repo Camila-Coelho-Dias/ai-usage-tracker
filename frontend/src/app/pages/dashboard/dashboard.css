@@ -1,0 +1,59 @@
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+header {
+  background: linear-gradient(120deg, var(--brand-navy), var(--brand-blue));
+  border-bottom: 4px solid var(--brand-orange);
+  color: white;
+  padding: 32px 0;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+header p {
+  margin: 0;
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+main.container {
+  display: grid;
+  /* minmax(0, 1fr) deixa as tabelas rolarem no celular em vez de alargar a página. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-top: 24px;
+  padding-bottom: 48px;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--brand-navy);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.message p {
+  margin: 0 0 16px;
+  font-size: 16px;
+}
+
+mat-spinner {
+  margin-bottom: 16px;
+}

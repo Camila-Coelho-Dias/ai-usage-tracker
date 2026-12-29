@@ -1,0 +1,14 @@
+<mat-card appearance="outlined" [class]="level()">
+  <mat-card-content>
+    <!-- O status só aparece em erros: não em sucesso (200) nem quando nenhuma resposta chegou (0). -->
+    @if (code() >= 400) {
+      <span class="code">Status {{ code() }}</span>
+    }
+    <h2>{{ title() }}</h2>
+    @for (message of messages(); track message) {
+      <p>{{ message }}</p>
+    }
+    <!-- Espaço para um botão, quando quem usa o card quiser oferecer uma ação. -->
+    <ng-content />
+  </mat-card-content>
+</mat-card>

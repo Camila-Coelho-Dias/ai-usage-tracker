@@ -1,0 +1,20 @@
+<mat-card appearance="outlined" class="highlight">
+  <mat-card-content>
+    <span class="label">Custo total</span>
+    <strong>{{ summary().total_cost_usd | currency: 'USD' }}</strong>
+  </mat-card-content>
+</mat-card>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <span class="label">Total de eventos</span>
+    <strong>{{ summary().total_events | number }}</strong>
+  </mat-card-content>
+</mat-card>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <span class="label">Última atividade no mês (UTC)</span>
+    <strong>{{ summary().last_activity | date: "dd/MM/yyyy 'às' HH:mm" : 'UTC' }}</strong>
+  </mat-card-content>
+</mat-card>

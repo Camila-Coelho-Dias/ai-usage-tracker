@@ -1,0 +1,15 @@
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+mat-form-field {
+  flex: 1 1 220px;
+}
+
+button {
+  height: 56px;
+  padding: 0 32px;
+}

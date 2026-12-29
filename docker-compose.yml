@@ -1,0 +1,43 @@
+name: ai-usage-tracker
+
+services:
+  localstack:
+    image: localstack/localstack:4.12.0
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: dynamodb
+      AWS_DEFAULT_REGION: us-east-1
+      TABLE_NAME: usage-events
+    volumes:
+      - ./infra/localstack/init-aws.sh:/etc/localstack/init/ready.d/init-aws.sh:ro
+    healthcheck:
+      # Só fica saudável quando a TABELA existe, e não apenas quando a porta responde.
+      # O $$ evita que o Compose troque a variável; quem a resolve é o shell do container.
+      test: ["CMD-SHELL", "awslocal dynamodb describe-table --table-name $$TABLE_NAME"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+
+  api:
+    build: ./api
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      LOG_LEVEL: INFO
+      TABLE_NAME: usage-events
+      DYNAMODB_ENDPOINT: http://localstack:4566
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+    depends_on:
+      localstack:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - api

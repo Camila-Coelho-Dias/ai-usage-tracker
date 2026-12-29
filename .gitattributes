@@ -1,0 +1,2 @@
+# Scripts precisam de fim de linha LF: com CRLF eles quebram dentro dos containers Linux.
+*.sh text eol=lf

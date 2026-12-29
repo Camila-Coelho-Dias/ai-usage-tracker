@@ -1,0 +1,51 @@
+<header>
+  <div class="container">
+    <h1>AI Usage Tracker</h1>
+    <p>Consumo de Devin, GitHub Copilot e Amazon Bedrock por pessoa desenvolvedora</p>
+  </div>
+</header>
+
+<main class="container">
+  <mat-card appearance="outlined">
+    <mat-card-content>
+      <app-search-form [loading]="state().status === 'loading'" (search)="search($event)" />
+    </mat-card-content>
+  </mat-card>
+
+  @let current = state();
+  @switch (current.status) {
+    @case ('initial') {
+      <section class="message">
+        <h2>Consulte o consumo de uma pessoa</h2>
+        <p>Informe o developer ID e o mês para ver custos, ferramentas e eventos.</p>
+      </section>
+    }
+    @case ('loading') {
+      <section class="message" role="status">
+        <mat-spinner diameter="48" aria-label="Carregando" />
+        <p>Carregando dados…</p>
+      </section>
+    }
+    @case ('error') {
+      <app-status-card role="alert" [code]="current.code" [messages]="current.messages">
+        <button mat-stroked-button type="button" (click)="retry()">Tentar novamente</button>
+      </app-status-card>
+    }
+    @case ('empty') {
+      <app-status-card role="status" [code]="current.code" [messages]="current.messages" />
+    }
+    @case ('success') {
+      <app-summary-cards [summary]="current.summary" />
+
+      <mat-card appearance="outlined">
+        <mat-card-header><h2>Consumo por ferramenta</h2></mat-card-header>
+        <mat-card-content><app-tool-table [summary]="current.summary" /></mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined">
+        <mat-card-header><h2>Eventos mais recentes, de qualquer mês</h2></mat-card-header>
+        <mat-card-content><app-event-list [events]="current.events" /></mat-card-content>
+      </mat-card>
+    }
+  }
+</main>

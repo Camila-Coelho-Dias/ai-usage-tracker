@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.angular/
+.env
+*.exe
+.env.*
+*.out
+.vscode/
+.claude/
+.DS_Store
