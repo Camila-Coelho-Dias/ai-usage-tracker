@@ -71,24 +71,47 @@ npm start
 - **HTTP:** status 201, 400, 404, 500 e 503, além do middleware de log.
 - **Frontend:** chamadas do `usage.service` e todos os estados da tela.
 
-Os testes usam um repositório falso em memória, por isso não dependem do Docker.
+Esses testes usam um repositório falso em memória, por isso não dependem do Docker.
+
+### Testes de integração
+
+Verificam o acesso ao DynamoDB usando o LocalStack de verdade:
+
+```bash
+docker compose up -d --wait localstack
+(cd api && go test -tags=integration ./internal/data)
+```
+
+- **Listagem:** ordem do mais recente para o mais antigo, `limit` e separação entre pessoas.
+- **Mês:** primeiro e último instante do mês entram; os meses vizinhos não.
+- **Paginação interna:** um mês com mais de 1 MB é lido até o fim.
+- **Health:** falha quando a tabela não existe.
+
+Cada teste cria uma tabela temporária e a apaga no final, sem tocar nos dados do seed. A tag `integration` mantém esses testes fora do `go test ./...`.
 
 ### Cobertura
 
 | Parte | Cobertura | Sem teste automático |
 |---|---|---|
-| API (`internal/`) | 76,4% | Chamadas ao DynamoDB e leitura das variáveis de ambiente |
+| API (`internal/`), só testes unitários | 76,4% | Chamadas ao DynamoDB e leitura das variáveis de ambiente |
+| API (`internal/`), com os de integração | 91,6% | Leitura das variáveis de ambiente |
 | Frontend | 99,7% | — |
 
 ```bash
-# API
-(cd api && go test -coverpkg=./internal/... -coverprofile=/tmp/cover.out ./... && go tool cover -func=/tmp/cover.out)
+# API, com o LocalStack no ar. Sem "-tags=integration", mede só os unitários
+(cd api && go test -tags=integration -coverpkg=./internal/... -coverprofile=/tmp/cover.out ./... && go tool cover -func=/tmp/cover.out)
 
 # Frontend (depois do npm ci; --no-save não altera o package.json)
 (cd frontend && npm install --no-save @vitest/coverage-v8@5.1.2 && npm test -- --coverage)
 ```
 
-As chamadas ao DynamoDB foram verificadas com o ambiente completo no Docker. Os testes de integração automáticos estão nos próximos passos.
+### CI
+
+O GitHub Actions ([ci.yml](.github/workflows/ci.yml)) roda a cada push na `main` e em pull requests:
+
+- **API:** `go vet`, testes unitários e testes de integração com o LocalStack.
+- **Frontend:** testes e build de produção.
+- **Ambiente completo:** sobe tudo com Docker Compose, roda o seed e confere o resumo.
 
 ## API
 
@@ -215,6 +238,15 @@ Tabela `usage-events`, no modo de cobrança `PAY_PER_REQUEST`:
 - Erro e vazio aparecem em um card com a mensagem. O status HTTP só é mostrado nos erros. A API continua respondendo JSON, e a tela o traduz.
 - A lista mostra os 10 eventos mais recentes de qualquer mês, pois o endpoint de listagem não filtra por mês.
 
+## Limitações e próximos passos
+
+- **Evento duplicado:** reenviar o mesmo `event_id` com o mesmo timestamp sobrescreve o registro. Com outro timestamp, conta duas vezes. Eu resolveria com uma transação que grava o evento e um marcador `EVENT#<event_id>`, os dois condicionados a não existir, respondendo 409.
+- **Paginação:** a listagem traz no máximo 100 eventos. Eu devolveria um `next_token` com a posição da última chave lida.
+- **Dados locais:** o LocalStack gratuito não guarda os dados quando o container é recriado ou reiniciado. Basta rodar o seed de novo.
+- **Custos em `float64`:** é simples e suficiente aqui. Em um sistema de cobrança, eu usaria decimal.
+- **Valores extremos:** números fora da faixa do DynamoDB (acima de cerca de 10^125) e `developer_id` acima de 2 KB respondem 500 em vez de 400.
+- **Segurança:** não há autenticação. Em produção, cada pessoa deveria ver só o próprio consumo.
+- **Também faria:** encerramento gracioso da API e documentação OpenAPI.
 
 ## Uso de IA
 
