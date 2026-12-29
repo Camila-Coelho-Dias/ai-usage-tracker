@@ -215,15 +215,6 @@ Tabela `usage-events`, no modo de cobrança `PAY_PER_REQUEST`:
 - Erro e vazio aparecem em um card com a mensagem. O status HTTP só é mostrado nos erros. A API continua respondendo JSON, e a tela o traduz.
 - A lista mostra os 10 eventos mais recentes de qualquer mês, pois o endpoint de listagem não filtra por mês.
 
-## Limitações e próximos passos
-
-- **Evento duplicado:** reenviar o mesmo `event_id` com o mesmo timestamp sobrescreve o registro. Com outro timestamp, conta duas vezes. Eu resolveria com uma transação que grava o evento e um marcador `EVENT#<event_id>`, os dois condicionados a não existir, respondendo 409.
-- **Paginação:** a listagem traz no máximo 100 eventos. Eu devolveria um `next_token` com a posição da última chave lida.
-- **Dados locais:** o LocalStack gratuito não guarda os dados quando o container é recriado ou reiniciado. Basta rodar o seed de novo.
-- **Custos em `float64`:** é simples e suficiente aqui. Em um sistema de cobrança, eu usaria decimal.
-- **Valores extremos:** números fora da faixa do DynamoDB (acima de cerca de 10^125) e `developer_id` acima de 2 KB respondem 500 em vez de 400.
-- **Segurança:** não há autenticação. Em produção, cada pessoa deveria ver só o próprio consumo.
-- **Também faria:** encerramento gracioso da API, CI, documentação OpenAPI e testes de integração automáticos com o LocalStack.
 
 ## Uso de IA
 
